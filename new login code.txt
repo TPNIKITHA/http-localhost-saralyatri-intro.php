@@ -1,0 +1,70 @@
+<?php
+session_start();
+require_once 'db.php';
+
+$login_error = '';
+
+if (isset($_POST['login'])) {
+    $email = strtolower(trim($_POST['mail']));
+    $password = $_POST['pass'];
+    
+    if (!empty($email) && !empty($password)) {
+        // Debug: Show what we're searching for
+        error_log("Attempting login for email: $email");
+        
+        $stmt = $con->prepare("SELECT * FROM users WHERE LOWER(email) = ?");
+        if (!$stmt) {
+            error_log("Prepare failed: " . $con->error);
+            $login_error = 'Database error';
+        } else {
+            $stmt->bind_param("s", $email);
+            if (!$stmt->execute()) {
+                error_log("Execute failed: " . $stmt->error);
+                $login_error = 'Database error';
+            } else {
+                $result = $stmt->get_result();
+                
+                if ($result->num_rows > 0) {
+                    $user = $result->fetch_assoc();
+                    
+                    // Debug output
+                    error_log("User found: " . print_r($user, true));
+                    error_log("Stored hash: " . $user['password']);
+                    error_log("Verify result: " . (password_verify($password, $user['password']) ? 'true' : 'false'));
+                    
+                    if (password_verify($password, $user['password'])) {
+                        $_SESSION['user_id'] = $user['id'];
+                        $_SESSION['email'] = $user['email'];
+                        $_SESSION['name'] = $user['name'];
+                        $_SESSION['phone'] = $user['phone'];
+                        $_SESSION['user_type'] = $user['user_type'];
+                        
+                        // Debug: Verify session variables
+                        error_log("Session set: " . print_r($_SESSION, true));
+                        
+                        header("Location: saral_yatri.php");
+                        exit();
+                    }
+                }
+                $login_error = 'Incorrect email or password';
+            }
+        }
+    } else {
+        $login_error = 'Please fill all fields';
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- [Keep your existing HTML head section] -->
+</head>
+<body>
+    <div class="login-container">
+        <h1>Login</h1>
+        <?php if (!empty($login_error)): ?>
+            <div class="error-message"><?php echo htmlspecialchars($login_error); ?></div>
+        <?php endif; ?>
+        <form method="POST" action="">
+            <label>Email</label>
+            <input type="email" name="mail

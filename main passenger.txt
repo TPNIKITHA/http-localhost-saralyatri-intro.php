@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login and Register</title>
+</head>
+<body>
+   <h1>login success</h1> 
+   <a href="login.php">Logout</a>
+</body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saral Yatri - Journey & Comfort</title>
+    <style>
+    
+        /* Header Styles */
+        header {
+            background: #10043c;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* Form Elements */
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #10043c;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #1a0569;
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.secondary:hover {
+            background: #5a6268;
+        }
+
+        /* Menu Styles */
+        
+        #menu {
+            position: fixed;
+            top: 0;
+            left: -250px;
+            width: 250px;
+            height: 100%;
+            background: white;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            transition: left 0.3s;
+            z-index: 1000;
+            padding-top: 60px;
+            overflow-y: auto;
+        }
+
+        #menu.active {
+            left: 0;
+        }
+
+        #menu ul {
+            list-style: none;
+        }
+
+        #menu li {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        #menu li:hover {
+            background: #f5f5f5;
+        }
+
+        /* Submenu Styles */
+        .submenu {
+            margin-left: 15px;
+            display: none;
+        }
+
+        .has-submenu:hover .submenu {
+            display: block;
+        }
+
+        /* Map Container */
+        #map {
+            height: 300px;
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #666;
+        }
+
+        /* Popup Styles */
+        .popup {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0d0b1c;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            animation: slideUp 0.5s ease-out;
+            max-width: 90%;
+        }
+
+        .popup.error {
+            background: #dc3545;
+        }
+
+        .popup.success {
+            background: #28a745;
+        }
+
+        /* Animation */
+        @keyframes slideUp {
+            from {
+                bottom: -100px;
+                opacity: 0;
+            }
+            to {
+                bottom: 20px;
+                opacity: 1;
+            }
+        }
+
+        /* Card Styles */
+        .driver-card, .ride-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .driver-card h4, .ride-card h4 {
+            margin-bottom: 10px;
+            color: #10043c;
+        }
+
+        /* Ride Popup */
+        #ride-popup {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #28a745;
+            color: white;
+            font-weight: 600;
+            padding: 14px 26px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        /* Pickup Options */
+        .pickup-options {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .pickup-options button {
+            flex: 1;
+        }
+
+        /* Driver Details */
+        .driver-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .driver-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body {
+                font-size: 14px;
+            }
+            header h2 {
+                font-size: 18px;
+            }
+            button {
+                font-size: 14px;
+            }
+            .animated-title {
+                font-size: 2rem;
+            }
+            .animated-subtitle {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid #10043c;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Ride Status */
+        .ride-status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status-requested {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .status-accepted {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .status-ongoing {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .status-completed {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .status-cancelled {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Passenger Main App -->
+    <section id="passenger-app" class="page hidden">
+        <header>
+            
+            <h2>Saral Yatri</h2>
+            <button id="menu-button" onclick="toggleMenu()">☰</button>
+        </header>
+        
+        <nav id="menu">
+            <ul>
+                <li onclick="openPassengerProfile">Profile</li>
+                <li onclick="openRideHistory()">My Rides</li>
+                <li onclick="openPayments()">Payments</li>
+                <li onclick="openSafety()">Safety</li>
+                <li class="has-submenu">Help
+                    <ul class="submenu">
+                        <li onclick="submitHelp('Search Help Topics')">Search Help Topics</li>
+                        <li class="has-submenu">Ride Fare Related Issues
+                            <ul class="submenu">
+                                <li onclick="submitHelp('Charged higher than estimated fare')">Charged higher than estimated fare</li>
+                                <li onclick="submitHelp('Charged a cancellation fee')">Charged a cancellation fee</li>
+                                <li onclick="submitHelp('Didn\'t take the ride but was charged')">Didn't take the ride but was charged</li>
+                                <li onclick="submitHelp('Didn\'t receive cashback')">Didn't receive cashback</li>
+                            </ul>
+                        </li>
+                        <li onclick="submitHelp('Billing Related Issues')">Billing Related Issues</li>
+                    </ul>
+                </li>
+                <li onclick="openReferEarn()">Refer & Earn</li>
+                <li onclick="openRewards()">My Rewards</li>
+                <li onclick="openNotifications()">Notifications</li>
+                <li onclick="openClaims()">Claims</li>
+                <li onclick="openSettings()">Settings</li>
+                <li onclick="logout()">Logout</li>
+                <li class="back-button" onclick="showSection('booking')">← Back to Booking</li>
+                </ul>
+        </nav>
+
+        <div id="passenger-content">
+            <h3>Book a Ride</h3>
+            <input type="text" id="pickup" placeholder="Pickup Location">
+            <input type="text" id="drop" placeholder="Drop Location">
+
+            <div class="pickup-options">
+                <button onclick="setPickupNow()">Pick Me Up Now</button>
+                <button class="secondary" onclick="setPickupLater()">Pick Me Up Later</button>
+            </div>
+
+            <select id="vehicle-preference">
+                <option value="any">Any Vehicle</option>
+                <option value="bike">Bike</option>
+                <option value="auto">Auto</option>
+                <option value="car">Car</option>
+                <option value="premium">Premium Car</option>
+            </select>
+            
+            <div id="pickup-time-container" class="hidden">
+                <label for="pickup-time">Select Pickup Time:</label>
+                <input type="datetime-local" id="pickup-time">
+            </div>
+            
+            <button onclick="findDrivers()">Find Drivers</button>
+            <button class="secondary" onclick="selectOnMap()">📍 Set on Map</button>
+
+            <div id="available-drivers" class="hidden">
+                <h4>Available Drivers</h4>
+                <div id="drivers-list"></div>
+            </div>
+
+            <div id="ride-in-progress" class="hidden">
+                <div id="ride-status" class="ride-status status-requested">Looking for drivers...</div>
+                <div id="driver-details" class="driver-card hidden">
+                    <div class="driver-info">
+                        <div class="driver-avatar" id="driver-avatar">D</div>
+                        <div>
+                            <h4 id="driver-name">Driver Name</h4>
+                            <p id="driver-vehicle">Vehicle: Car (MH01 AB 1234)</p>
+                            <p id="driver-rating">Rating: 4.8 ★</p>
+                        </div>
+                    </div>
+                    <div id="map">Map will appear here</div>
+                    <button onclick="cancelRide()">Cancel Ride</button>
+                    <button class="secondary" onclick="contactDriver()">Contact Driver</button>
+                </div>
+                <div id="ride-completed" class="hidden">
+                    <h4>Ride Completed</h4>
+                    <p>Thank you for riding with Saral Yatri!</p>
+                    <button onclick="rateDriver()">Rate Your Driver</button>
+                    <button class="secondary" onclick="bookAnotherRide()">Book Another Ride</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="ride-popup" class="hidden"></div>
+    </section>
+
+    <!-- Passenger Profile Page -->
+    <section id="passenger-profile" class="page hidden">
+        <header>
+            <h2>My Profile</h2>
+        </header>
+        <div class="profile-info">
+            <div class="driver-avatar" style="margin: 20px auto;">P</div>
+            <h3 id="profile-name">John Passenger</h3>
+            <p id="profile-phone">Phone: 9876543210</p>
+            <p id="profile-email">Email: john@example.com</p>
+            <p id="profile-rides">Total Rides: 5</p>
+            <p id="profile-rating">Passenger Rating: 4.5 ★</p>
+            
+            <button onclick="editProfile()">Edit Profile</button>
+        </div>
+    </section>
+
+    <!-- Ride History Page -->
+    <section id="ride-history" class="page hidden">
+        <header>
+            <h2>My Ride History</h2>
+            <button onclick="showPage('passenger-app')">← Back</button>
+        </header>
+        
+        <div id="rides-list">
+            <div class="ride-card">
+                <h4>Ride #1</h4>
+                <p>From: Home</p>
+                <p>To: Office</p>
+                <p>Date: 15 May 2023</p>
+                <p>Fare: ₹150</p>
+                <p class="status-completed">Completed</p>
+            </div>
+            <!-- More rides will be added dynamically -->
+        </div>
+    </section>
+
+    <!-- Popup Notification -->
+    <div id="popup" class="popup hidden"></div>
+    
+    
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let availableDrivers = [];
+        let currentRide = null;
+        let pickupTime = 'now';
+        let rideStatus = 'requested'; // requested, accepted, ongoing, completed, cancelled
+
+        // Mock database
+        const users = [
+            {
+                name: 'John Passenger',
+                phone: '9876543210',
+                email: 'john@example.com',
+                username: '9876543210',
+                password: '123456',
+                rides: [
+                    {
+                        id: 1,
+                        pickup: 'Home',
+                        drop: 'Office',
+                        date: '2023-05-15T09:30:00',
+                        fare: 150,
+                        status: 'completed',
+                        driver: {
+                            name: 'Raj Driver',
+                            vehicle: 'Car (MH01 AB 1234)',
+                            rating: 4.8
+                        }
+                    }
+                ],
+                rating: 4.5
+            }
+        ];
+
+        const drivers = [
+            {
+                id: 1,
+                name: 'Raj Driver',
+                phone: '9876543211',
+                vehicle: 'Car',
+                vehicleNumber: 'MH01 AB 1234',
+                rating: 4.8,
+                available: true,
+                location: 'Nearby'
+            },
+            {
+                id: 2,
+                name: 'Mohan Auto',
+                phone: '9876543212',
+                vehicle: 'Auto',
+                vehicleNumber: 'MH01 CD 5678',
+                rating: 4.5,
+                available: true,
+                location: '1 km away'
+            },
+            {
+                id: 3,
+                name: 'Suresh Bike',
+                phone: '9876543213',
+                vehicle: 'Bike',
+                vehicleNumber: 'MH01 EF 9012',
+                rating: 4.7,
+                available: true,
+                location: '500 m away'
+            }
+        ];
+
+        // DOM Elements
+        const popupElement = document.getElementById('popup');
+
+        // Initialize app
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById("intro").style.display = "none";
+                document.getElementById("passenger-login").classList.remove("hidden");
+            }, 2000);
+        };
+
+        // Page Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+            
+            // Update profile info if going to profile page
+            if (pageId === 'passenger-profile' && currentUser) {
+                updateProfileInfo();
+            }
+            
+            // Update ride history if going to ride history page
+            if (pageId === 'ride-history' && currentUser) {
+                updateRideHistory();
+            }
+        }
+
+        function showPopup(message, type = 'success') {
+            popupElement.textContent = message;
+            popupElement.className = 'popup';
+            popupElement.classList.add(type);
+            popupElement.classList.remove('hidden');
+
+            setTimeout(() => {
+                popupElement.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Menu Toggle
+        function toggleMenu() {
+            document.getElementById('menu').classList.toggle('active');
+        }
+
+        // Passenger Functions
+        function verifyPassword() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username && password) {
+                const user = users.find(u => u.username === username);
+                
+                if (!user) {
+                    showPopup('User not found', 'error');
+                    return;
+                }
+                
+                if (user.password !== password) {
+                    showPopup('Invalid password', 'error');
+                    return;
+                }
+                
+                currentUser = user;
+                showPage('passenger-app');
+                showPopup('Login successful');
+            } else {
+                showPopup('Please enter username and password', 'error');
+            }
+        }
+
+        
+            const user = {
+                name,
+                phone,
+                email: email || '',
+                username: phone,
+                password: password,
+                rides: [],
+                rating: 0
+            };
+            
+            users.push(user);
+            currentUser = user;
+            showPage('passenger-app');
+            showPopup('Registration successful');
+        
+
+        // Pickup Time Functions
+        function setPickupNow() {
+            pickupTime = 'now';
+            document.getElementById('pickup-time-container').classList.add('hidden');
+            showPopup('Ride will be booked for now');
+        }
+
+        function setPickupLater() {
+            pickupTime = 'later';
+            document.getElementById('pickup-time-container').classList.remove('hidden');
+            showPopup('Please select pickup time');
+        }
+
+        // Ride Functions
+        function findDrivers() {
+            const pickup = document.getElementById('pickup').value;
+            const drop = document.getElementById('drop').value;
+            const vehicleType = document.getElementById('vehicle-preference').value;
+            
+            if (!pickup || !drop) {
+                showPopup('Please enter pickup and drop locations', 'error');
+                return;
+            }
+            
+            if (pickupTime === 'later') {
+                const timeInput = document.getElementById('pickup-time').value;
+                if (!timeInput) {
+                    showPopup('Please select pickup time', 'error');
+                    return;
+                }
+            }
+            
+            // Show loading state
+            document.getElementById('available-drivers').classList.remove('hidden');
+            document.getElementById('drivers-list').innerHTML = '<div class="spinner"></div>';
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                // Filter available drivers by vehicle type
+                let filteredDrivers = drivers;
+                if (vehicleType !== 'any') {
+                    filteredDrivers = drivers.filter(driver => driver.vehicle.toLowerCase() === vehicleType.toLowerCase());
+                }
+                
+                availableDrivers = filteredDrivers;
+                displayAvailableDrivers();
+                
+                // Show ride in progress section
+                document.getElementById('ride-in-progress').classList.remove('hidden');
+                document.getElementById('ride-status').textContent = 'Looking for drivers...';
+                document.getElementById('ride-status').className = 'ride-status status-requested';
+                document.getElementById('driver-details').classList.add('hidden');
+                
+                // Simulate finding a driver
+                setTimeout(simulateDriverAcceptance, 2000);
+            }, 1500);
+        }
+
+        function displayAvailableDrivers() {
+            const driversList = document.getElementById('drivers-list');
+            driversList.innerHTML = '';
+            
+            if (availableDrivers.length === 0) {
+                driversList.innerHTML = '<p>No drivers available at the moment. Please try again later.</p>';
+                return;
+            }
+            
+            availableDrivers.forEach(driver => {
+                const driverCard = document.createElement('div');
+                driverCard.className = 'driver-card';
+                driverCard.innerHTML = `
+                    <div class="driver-info">
+                        <div class="driver-avatar">${driver.name.charAt(0)}</div>
+                        <div>
+                            <h4>${driver.name}</h4>
+                            <p>Vehicle: ${driver.vehicle} (${driver.vehicleNumber})</p>
+                            <p>Rating: ${driver.rating} ★</p>
+                            <p>Location: ${driver.location}</p>
+                        </div>
+                    </div>
+                    <button onclick="selectDriver(${driver.id})">Select This Driver</button>
+                `;
+                driversList.appendChild(driverCard);
+            });
+        }
+
+        function selectDriver(driverId) {
+            const driver = drivers.find(d => d.id === driverId);
+            if (!driver) return;
+            
+            document.getElementById('available-drivers').classList.add('hidden');
+            document.getElementById('driver-details').classList.remove('hidden');
+            
+            // Update driver details
+            document.getElementById('driver-name').textContent = driver.name;
+            document.getElementById('driver-vehicle').textContent = `Vehicle: ${driver.vehicle} (${driver.vehicleNumber})`;
+            document.getElementById('driver-rating').textContent = `Rating: ${driver.rating} ★`;
+            document.getElementById('driver-avatar').textContent = driver.name.charAt(0);
+            
+            // Update ride status
+            rideStatus = 'accepted';
+            updateRideStatus();
+            
+            // Simulate ride progress
+            setTimeout(() => {
+                rideStatus = 'ongoing';
+                updateRideStatus();
+                
+                setTimeout(() => {
+                    rideStatus = 'completed';
+                    updateRideStatus();
+                    completeRide();
+                }, 5000);
+            }, 3000);
+        }
+
+        function simulateDriverAcceptance() {
+            if (rideStatus !== 'requested') return;
+            
+            // Auto-select first available driver if not manually selected
+            if (availableDrivers.length > 0) {
+                selectDriver(availableDrivers[0].id);
+            }
+        }
+
+        function updateRideStatus() {
+            const statusElement = document.getElementById('ride-status');
+            
+            switch (rideStatus) {
+                case 'requested':
+                    statusElement.textContent = 'Looking for drivers...';
+                    statusElement.className = 'ride-status status-requested';
+                    break;
+                case 'accepted':
+                    statusElement.textContent = 'Driver on the way';
+                    statusElement.className = 'ride-status status-accepted';
+                    break;
+                case 'ongoing':
+                    statusElement.textContent = 'Ride in progress';
+                    statusElement.className = 'ride-status status-ongoing';
+                    break;
+                case 'completed':
+                    statusElement.textContent = 'Ride completed';
+                    statusElement.className = 'ride-status status-completed';
+                    break;
+                case 'cancelled':
+                    statusElement.textContent = 'Ride cancelled';
+                    statusElement.className = 'ride-status status-cancelled';
+                    break;
+            }
+        }
+
+        function cancelRide() {
+            if (confirm('Are you sure you want to cancel this ride?')) {
+                rideStatus = 'cancelled';
+                updateRideStatus();
+                
+                // Hide driver details
+                document.getElementById('driver-details').classList.add('hidden');
+                
+                // Show cancellation message
+                showPopup('Ride cancelled successfully');
+                
+                // Reset after delay
+                setTimeout(() => {
+                    document.getElementById('ride-in-progress').classList.add('hidden');
+                    rideStatus = 'requested';
+                }, 2000);
+            }
+        }
+
+        function completeRide() {
+            document.getElementById('driver-details').classList.add('hidden');
+            document.getElementById('ride-completed').classList.remove('hidden');
+            
+            // Add to ride history
+            if (currentUser) {
+                const pickup = document.getElementById('pickup').value;
+                const drop = document.getElementById('drop').value;
+                const vehicleType = document.getElementById('vehicle-preference').value;
+                
+                const newRide = {
+                    id: currentUser.rides.length + 1,
+                    pickup,
+                    drop,
+                    date: new Date().toISOString(),
+                    fare: calculateFare(pickup, drop, vehicleType),
+                    status: 'completed',
+                    driver: {
+                        name: document.getElementById('driver-name').textContent,
+                        vehicle: document.getElementById('driver-vehicle').textContent.replace('Vehicle: ', ''),
+                        rating: parseFloat(document.getElementById('driver-rating').textContent.replace('Rating: ', '').replace(' ★', ''))
+                    }
+                };
+                
+                currentUser.rides.push(newRide);
+            }
+        }
+
+        function calculateFare(pickup, drop, vehicleType) {
+            // Simple fare calculation based on vehicle type
+            const baseFare = {
+                bike: 50,
+                auto: 80,
+                car: 120,
+                premium: 200,
+                any: 100
+            }[vehicleType] || 100;
+            
+            // Add some random distance factor
+            const distanceFactor = Math.floor(Math.random() * 100) + 50;
+            return baseFare + distanceFactor;
+        }
+
+        function bookAnotherRide() {
+            document.getElementById('ride-in-progress').classList.add('hidden');
+            document.getElementById('ride-completed').classList.add('hidden');
+            document.getElementById('available-drivers').classList.add('hidden');
+            rideStatus = 'requested';
+        }
+
+        function rateDriver() {
+            const rating = prompt('Rate your driver (1-5 stars):');
+            if (rating && rating >= 1 && rating <= 5) {
+                showPopup(`Thank you for rating ${rating} stars!`);
+            }
+            bookAnotherRide();
+        }
+
+        function contactDriver() {
+            showPopup('Calling driver...');
+        }
+
+        function selectOnMap() {
+            showPopup('Map selection would open here in a real app');
+        }
+// Profile Functions
+function openPassengerProfile() {
+            document.getElementById('passenger-content').innerHTML = `
+                <h3>Profile</h3>
+                <p>FirstName: <input type="text" value="${currentUser.name}"></p>
+                <p>LastName: <input type="text" value="${currentUser.name}"></p>
+                <p>Phone: <input type="text" value="${currentUser.phone}"></p>
+                <p>Email: <input type="email" value="${currentUser.email}"></p>
+                <p>Gender: 
+                    <select>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                </p>
+                <p>Password: <input type="text" value="${currentUser.Password}"></p>
+                <p>DOB: <input type="date" value="1990-01-01"></p>
+                <p>Emergency Contact: <input type="text" value="9988776655"></p>
+            `;
+        }
+        function editProfile() {
+            showPopup('Edit profile feature would open here');
+        }
+
+        // Ride History Functions
+        function openRideHistory() {
+            showPage('ride-history');
+            toggleMenu();
+        }
+
+        function updateRideHistory() {
+            if (!currentUser) return;
+            
+            const ridesList = document.getElementById('rides-list');
+            ridesList.innerHTML = '';
+            
+            if (currentUser.rides.length === 0) {
+                ridesList.innerHTML = '<p>No ride history yet</p>';
+                return;
+            }
+            
+            currentUser.rides.forEach(ride => {
+                const rideCard = document.createElement('div');
+                rideCard.className = 'ride-card';
+                
+                const statusClass = `status-${ride.status}`;
+                const statusText = ride.status.charAt(0).toUpperCase() + ride.status.slice(1);
+                
+                rideCard.innerHTML = `
+                    <h4>Ride #${ride.id}</h4>
+                    <p>From: ${ride.pickup}</p>
+                    <p>To: ${ride.drop}</p>
+                    <p>Date: ${new Date(ride.date).toLocaleString()}</p>
+                    <p>Fare: ₹${ride.fare}</p>
+                    <p class="ride-status ${statusClass}">${statusText}</p>
+                    ${ride.driver ? `<p>Driver: ${ride.driver.name} (${ride.driver.vehicle})</p>` : ''}
+                `;
+                ridesList.appendChild(rideCard);
+            });
+        }
+
+        // Other Menu Functions
+        function openPayments() {
+            document.getElementById('passenger-content').innerHTML = `
+                <h3>Payment Options</h3>
+                <button onclick="window.open('https://pay.google.com')">Google Pay</button>
+                <button onclick="window.open('https://www.phonepe.com')">PhonePe</button>
+                <button onclick="window.open('https://paytm.com')">Paytm</button>
+                <button onclick="submitCashPayment()">Submit Cash</button>
+            `;
+        }
+        function submitCashPayment() {
+            showPopup('Cash payment submitted successfully!');
+        }
+        
+        function openSafety() {
+            document.getElementById('passenger-content').innerHTML = `
+                <h3>Safety Settings</h3>
+                <button onclick="addTrustedContact()">Add Trusted Contact</button>
+                <button onclick="enableLiveLocation()">Enable Live Location</button>
+            `;
+        }
+        
+        function addTrustedContact() {
+            showPopup('Trusted contact added successfully!');
+        }
+
+        function enableLiveLocation() {
+            showPopup('Live location enabled!');
+        }
+
+        
+        // Helper Functions
+        function selectOnMap() {
+            alert("Select location on map (feature coming soon)");
+        }
+
+        function showRidePopup(message) {
+            const popup = document.getElementById("ride-popup");
+            popup.textContent = message;
+            popup.classList.remove("hidden");
+
+            setTimeout(() => {
+                popup.classList.add("hidden");
+            }, 5000);
+        }
+
+        function submitHelp(msg) {
+            showPopup(`✅ Your response submitted: ${msg}`);
+        }
+
+        function openReferEarn() {
+            document.getElementById('passenger-content').innerHTML = `
+                <h3>Refer & Earn</h3>
+                <button onclick="window.open('https://wa.me/?text=Join%20Saral%20Yatri!')">Refer on WhatsApp</button>
+            `;
+        }
+
+        function openRewards() {
+            document.getElementById('passenger-content').innerHTML = `
+                <h3>My Rewards</h3>
+                <p>Coins: 150</p>
+                <p>Vouchers: ₹50 off on next ride</p>
+            `;
+        }
+
+        
+        function openNotifications() {
+            document.getElementById('passenger-content').innerHTML = `
+                <h3>Notifications</h3>
+                <p>You have 3 new messages.</p>
+            `;
+        }
+
+        function openClaims() {
+            document.getElementById('passenger-content').innerHTML = `
+                <h3>Claims</h3>
+                <p>Policy ID: SY2025001</p>
+                <p><strong>Legal Claim Procedure:</strong> Visit our claim portal or call 1800-XXX-XXX</p>
+            `;
+        }
+
+        function openSettings() {
+            document.getElementById('passenger-content').innerHTML = `
+                <h3>Settings</h3>
+                <button onclick="openPassengerProfile()">Edit Profile</button>
+                <button onclick="alert('Location Saved')">Save Favorite Location</button>
+                <button onclick="selectOnMap()">Set Location on Map</button>
+                <button onclick="alert('Search other city option coming soon')">Search in Another City</button>
+            `;
+        }
+
+        function logout() {
+            currentUser = null;
+            showPage('passenger-login');
+            toggleMenu();
+            showPopup('Logged out successfully');
+        }
+
+
+
+    </script>
+</body>
+</html>
